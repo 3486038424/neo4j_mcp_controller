@@ -1,0 +1,21 @@
+# 环境/运行时
+.venv/
+runtime/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# 数据（运行时生成，按需决定是否入 git）
+changelog/graph-changes.jsonl
+changelog/intents/
+changelog/tasks/
+changelog/dead-letter/
+
+# 桌面端构建产物
+desktop/dist/
+desktop/build/
+
+# 本地配置（含密码，不入 git）
+config/settings.yaml

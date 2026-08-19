@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# graph-arch post-merge hook — 图合并器
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+SHA="${1:-HEAD}"
+GRAPH_ARCH_PYTHON="${GRAPH_ARCH_PYTHON:-python}"
+
+"$GRAPH_ARCH_PYTHON" -m graph_arch.git_hook post-merge "$REPO_ROOT" "$SHA"
+exit $?

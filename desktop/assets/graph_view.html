@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>graph-arch 图可视化</title>
+<script src="../vendor/vis-network.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: #fafafa; }
+  #graph { width: 100%; height: 100%; }
+  #legend {
+    position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.92);
+    border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.8;
+  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="graph"></div>
+<div id="legend">
+  <div><span class="dot" style="background:#378ADD"></span>需求层</div>
+  <div><span class="dot" style="background:#7F77DD"></span>模块层</div>
+  <div><span class="dot" style="background:#1D9E75"></span>数据层</div>
+  <div><span class="dot" style="background:#EF9F27"></span>过程</div>
+  <div><span class="dot" style="background:#E24B4A"></span>stale 边框</div>
+</div>
+<script>
+const LAYER_COLORS = {
+  requirement: { background: "#E6F1FB", border: "#378ADD" },
+  module:      { background: "#EEEDFE", border: "#7F77DD" },
+  data:        { background: "#E1F5EE", border: "#1D9E75" },
+};
+
+let network = null;
+const container = document.getElementById("graph");
+
+function nodeColor(n) {
+  const base = LAYER_COLORS[n.layer] || { background: "#F1EFE8", border: "#888780" };
+  if (n.status === "stale") return { background: "#FCEBEB", border: "#E24B4A" };
+  return base;
+}
+
+window.setGraph = function(nodes, edges) {
+  const vNodes = new vis.DataSet(nodes.map(n => ({
+    id: n.id,
+    label: (n.name || n.id) + (n.status === "stale" ? " ⚠" : ""),
+    title: `${n.id}\n${n.summary || ""}\n${n.path || ""}`,
+    color: { background: nodeColor(n).background, border: nodeColor(n).border },
+    borderWidth: n.status === "stale" ? 3 : 1.5,
+    shape: n.type === "Process" ? "diamond" : (n.type === "Agent" ? "triangle" : "box"),
+    font: { size: 13 },
+    margin: 8,
+  })));
+  const vEdges = new vis.DataSet(edges.map((e, i) => ({
+    id: i, from: e.from_id, to: e.to_id, label: e.type,
+    arrows: "to", font: { size: 10, align: "middle" },
+    color: { color: "#9e9e9e" },
+  })));
+  const options = {
+    layout: { improvedLayout: true },
+    physics: { solver: "forceAtlas2Based", forceAtlas2Based: { gravitationalConstant: -60 } },
+    interaction: { hover: true },
+  };
+  if (network) { network.setData({ nodes: vNodes, edges: vEdges }); }
+  else {
+    network = new vis.Network(container, { nodes: vNodes, edges: vEdges }, options);
+    network.on("click", params => {
+      if (params.nodes.length > 0) {
+        document.title = "NODE:" + params.nodes[0];  // Python 侧经 titleChanged 接收
+      }
+    });
+  }
+};
+</script>
+</body>
+</html>

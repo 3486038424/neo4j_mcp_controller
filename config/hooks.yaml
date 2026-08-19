@@ -1,0 +1,44 @@
+# Hook 规则注册 — 全量事件捕获，订阅消费（design-v1.1 §6.4）
+# match 支持: node_label / edge_type / prop_changed
+# action 类型: mark_stale / dispatch_task / open_issue / rerun_pipeline / log_only
+
+hooks:
+  - id: mark-downstream-stale
+    enabled: true
+    events: [node_updated]
+    match:
+      node_label: DataEntity
+      prop_changed: schema
+    action:
+      - type: mark_stale
+        targets: impact_downstream
+      - type: dispatch_task
+        subscribers: true
+        message: "数据结构 {node_id} 变更，评估你负责区域是否需要更新"
+
+  - id: orphaned-output
+    enabled: true
+    events: [edge_deleted]
+    match:
+      edge_type: CONSUMES
+    action:
+      - type: open_issue
+        message: "消费链路断开: {edge_from} 不再消费 {edge_to}，产出可能成为孤儿产物"
+
+  - id: requirement-touched
+    enabled: true
+    events: [edge_created, edge_deleted]
+    match:
+      edge_type: TRACES_TO
+    action:
+      - type: dispatch_task
+        subscribers: true
+        message: "需求关联变更: {edge_from} -[{edge_type}]-> {edge_to}，确认需求状态"
+
+  - id: observation-logger
+    enabled: true
+    events: [node_created, node_deleted]
+    match: {}
+    action:
+      - type: log_only
+        message: "节点变更: {event_type} {node_id}"

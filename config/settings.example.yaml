@@ -1,0 +1,26 @@
+# graph-arch 全局配置
+# setup.py 会自动生成 config/settings.yaml（含真实密码）；本文件为模板，入 git。
+
+neo4j:
+  uri: bolt://localhost:7687
+  user: neo4j
+  password: CHANGE_ME          # setup.py 初始化后写入
+  database: neo4j
+
+llm:
+  base_url: http://localhost:8642/v1   # OpenAI 兼容端点；留空("")则 review/nightly 降级为人工确认模式
+  api_key: ""                          # 本地服务通常不需要
+  model: default
+  timeout_sec: 120
+
+hook:
+  max_chain_hits: 2            # 同一节点在同一 Hook 链中的触发次数上限（防环兜底）
+
+task:
+  claim_timeout_sec: 3600      # 任务认领超时，超时转派或进死信
+
+changelog:
+  dir: changelog
+
+desktop:
+  refresh_interval_sec: 5

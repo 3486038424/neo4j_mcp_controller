@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# graph-arch pre-receive hook — review 门禁
+# 由 git-hooks/install.sh 安装到目标仓库
+# 参数: $1 = commit sha（push 时传入）；默认 HEAD
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+SHA="${1:-HEAD}"
+GRAPH_ARCH_PYTHON="${GRAPH_ARCH_PYTHON:-python}"
+
+"$GRAPH_ARCH_PYTHON" -m graph_arch.git_hook pre-receive "$REPO_ROOT" "$SHA"
+exit $?

@@ -1,0 +1,21 @@
+# Skill 路由表 — harness 层配置，不入图（design-v1.1 §7.3）
+# 判断标准: 管线工具型 skill 入图为 Module:tool 节点；本表只放执行能力型路由
+# 图的 skill_hint 节点属性仅作提示，真正的路由逻辑在这里
+
+routes:
+  # 节点类型 → 默认处理 skill
+  by_node_type:
+    Requirement: requirement-analyst
+    Module: code-developer
+    DataEntity: data-engineer
+    Process: pipeline-operator
+
+  # 任务类型 → 处理 skill（优先于 by_node_type）
+  by_task_type:
+    schema_change: schema-diff
+    code_review: code-review
+    impact_assessment: impact-analyst
+    pointer_load: source-loader
+
+  # 兜底
+  default: general-developer
